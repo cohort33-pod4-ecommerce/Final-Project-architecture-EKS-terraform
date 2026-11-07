@@ -22,66 +22,66 @@ env:
 
 jobs:
   # ---------------------------------------------------------------------------
-#   init:
-#     name: terraform init & validate
-#     runs-on: ubuntu-latest
-#     steps:
-#       - uses: actions/checkout@v7
+    init:
+      name: terraform init & validate
+      runs-on: ubuntu-latest
+      steps:
+        - uses: actions/checkout@v7
 
-#       - uses: hashicorp/setup-terraform@v4
-#         with:
-#           terraform_version: ${{ env.TF_VERSION }}
-#           terraform_wrapper: false
+        - uses: hashicorp/setup-terraform@v4
+          with:
+            terraform_version: ${{ env.TF_VERSION }}
+            terraform_wrapper: false
 
-#       - uses: aws-actions/configure-aws-credentials@v6
-#         with:
-#           role-to-assume: ${{ secrets.AWS_OIDC_ARN }}
-#           aws-region: ${{ env.AWS_REGION }}
+        - uses: aws-actions/configure-aws-credentials@v6
+          with:
+            role-to-assume: ${{ secrets.AWS_OIDC_ARN }}
+            aws-region: ${{ env.AWS_REGION }}
 
-#       - name: terraform init
-#         run: terraform init
+        - name: terraform init
+          run: terraform init
 
-#       - name: terraform fmt
-#         run: terraform fmt -check -recursive
+        - name: terraform fmt
+          run: terraform fmt -check -recursive
 
-#       - name: terraform validate
-#         run: terraform validate
+        - name: terraform validate
+          run: terraform validate
 
 # # #   # ---------------------------------------------------------------------------
-#   tfsec:
-#     name: security scan (tfsec) Phase(1)
-#     needs: [init]
-#     runs-on: ubuntu-latest
-#     steps:
-#       - uses: actions/checkout@v7
+    tfsec:
+      name: security scan (tfsec) Phase(1)
+      needs: [init]
+      runs-on: ubuntu-latest
+      steps:
+        - uses: actions/checkout@v7
 
-#       - name: tfsec
-#         uses: aquasecurity/tfsec-action@v1.0.3
-#         with:
-#           soft_fail: true
+        - name: tfsec
+          uses: aquasecurity/tfsec-action@v1.0.3
+          with:
+            soft_fail: true
 
-#   sonar-scan:
-#     name: security scan (sonar-scan) Phase(2)
-#     needs: [tfsec]
-#     runs-on: ubuntu-latest
-#     steps:
-#       - name: Checkout code
-#         uses: actions/checkout@v4
-#         with:
-#           fetch-depth: 0 # Disable shallow clone  for  accurate analysis.
+    sonar-scan:
+      name: security scan (sonar-scan) Phase(2)
+      needs: [tfsec]
+      runs-on: ubuntu-latest
+      steps:
+        - name: Checkout code
+          uses: actions/checkout@v4
+          with:
+            fetch-depth: 0 # Disable shallow clone  for  accurate analysis.
 
-#       - name: SonarQube Scan
-#         uses: SonarSource/sonarqube-scan-action@v5
-#         continue-on-error: true
-#         env:
-#           SONAR_TOKEN: ${{ secrets.SONAR_TOKEN }}
-#           SONAR_HOST_URL: ${{ secrets.SONAR_HOST_URL }}
-#         with:
-#           args: >
-#             -Dsonar.projectKey=terraform-infra
-#             -Dsonar.projectName="Terraform Infra"
-#             -Dsonar.exclusions=**/.terraform/**,**/*.tfstate
-#             -Dsonar.qualitygate.wait=true
+        - name: SonarQube Scan
+          uses: SonarSource/sonarqube-scan-action@v5
+          continue-on-error: true
+          env:
+            SONAR_TOKEN: ${{ secrets.SONAR_TOKEN }}
+            SONAR_HOST_URL: ${{ secrets.SONAR_HOST_URL }}
+          with:
+            args: >
+              -Dsonar.projectKey=terraform-infra
+              -Dsonar.projectName="Terraform Infra"
+              -Dsonar.exclusions=**/.terraform/**,**/*.tfstate
+              -Dsonar.qualitygate.wait=true
 
 # # #   # ---------------------------------------------------------------------------
   # plan-apply:
@@ -191,34 +191,34 @@ jobs:
 
 
       # - name: create the secrets
-      #   run: | 
+      #   run: |
       #     bash create-secret.sh
       #     kubectl -n ai-assistant create secret generic ai-secrets --from-literal=LLM_API_KEY=<your-AIza-key>
-        
+
   # ---------------------------------------------------------------------------
   # DESTROY — commented out on purpose. To tear everything down, an admin
   # uncomments this job, pushes, then runs the workflow manually with
   # "destroy" ticked (Actions → terraform deployment → Run workflow).
   # plan-apply and test are skipped on that run. Comment it out again afterwards.
   # ---------------------------------------------------------------------------
-  destroy:
-    name: terraform destroy
-    runs-on: ubuntu-latest
-    steps:
-      - uses: actions/checkout@v7
-  
-      - uses: hashicorp/setup-terraform@v4
-        with:
-          terraform_version: ${{ env.TF_VERSION }}
-          terraform_wrapper: false
-  
-      - uses: aws-actions/configure-aws-credentials@v6
-        with:
-          role-to-assume: ${{ secrets.AWS_OIDC_ARN }}
-          aws-region: ${{ env.AWS_REGION }}
-  
-      - name: terraform init
-        run: terraform init
-  
-      - name: terraform destroy
-        run: terraform destroy -auto-approve
+#  destroy:
+#    name: terraform destroy
+#    runs-on: ubuntu-latest
+#    steps:
+#      - uses: actions/checkout@v7
+
+#      - uses: hashicorp/setup-terraform@v4
+#        with:
+#          terraform_version: ${{ env.TF_VERSION }}
+#          terraform_wrapper: false
+
+#      - uses: aws-actions/configure-aws-credentials@v6
+#        with:
+#          role-to-assume: ${{ secrets.AWS_OIDC_ARN }}
+#          aws-region: ${{ env.AWS_REGION }}
+
+#      - name: terraform init
+#        run: terraform init
+
+#      - name: terraform destroy
+#       run: terraform destroy -auto-approve
