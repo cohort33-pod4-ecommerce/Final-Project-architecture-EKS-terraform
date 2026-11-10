@@ -168,7 +168,7 @@ variable "letsencrypt_email" {
 variable "argocd_hostname" {
   description = "Public hostname for the Argo CD UI (must match manifests/argocd-ingress.yaml)"
   type        = string
-  default     = "argocd.digitalwitch.online"
+  default     = "argocd.emperioautos.online"
 }
 
 # ---- EFS ----
