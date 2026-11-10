@@ -66,22 +66,25 @@ variable "cluster_endpoint_public_access_cidrs" {
 }
 
 variable "cluster_admin_arns" {
-  description = "Extra IAM users/roles that get cluster-admin. The identity that runs terraform apply (the GitHub OIDC role) is admin automatically, so do NOT list it here."
+  description = "Additional IAM roles or users granted EKS cluster administrator access"
   type        = list(string)
-  default     = ["arn:aws:iam::563921150649:role/github-actions-terraform-role"]
+
+  default = [
+    "arn:aws:iam::563921150649:role/aws-reserved/sso.amazonaws.com/AWSReservedSSO_AdministratorAccess_eea611704906a7b5"
+  ]
 }
 
 # ---- Worker nodes ----
 variable "node_instance_types" {
   description = "EC2 instance types for the managed node group"
   type        = list(string)
-  default     = ["t2.medium"]
+  default     = ["t3.medium"]
 }
 
 variable "node_capacity_type" {
   description = "ON_DEMAND or SPOT"
   type        = string
-  default     = "SPOT"
+  default     = "ON_DEMAND"
 }
 
 variable "node_disk_size" {
@@ -182,7 +185,7 @@ variable "efs_transition_to_ia" {
 variable "kubeconfig_bucket" {
   description = "S3 bucket where the admin kubeconfig is uploaded"
   type        = string
-  default     = "terrformstate-060647991200"
+  default     = "final-project-26-bucket"
 }
 
 variable "kubeconfig_s3_key" {
