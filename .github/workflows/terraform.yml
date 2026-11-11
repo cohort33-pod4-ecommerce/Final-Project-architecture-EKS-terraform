@@ -215,11 +215,8 @@ jobs:
       # Run this section only after configuring the Namecheap DNS record
       # to point to your AWS load balancer.
       - name: Apply Argo CD ingress
-        run: |
-          kubectl apply -f manifests/argocd-ingress.yaml
-          kubectl -n argocd get secret argocd-initial-admin-secret \
-            -o jsonpath="{.data.password}" | base64 -d
-          echo
+      run: |
+        kubectl apply -f manifests/argocd-ingress.yaml
 
       # Create application secrets using GitHub Actions secrets.
       - name: Create AI secrets
