@@ -17,7 +17,7 @@ rand() { openssl rand -hex "${1:-16}"; }
 exists() { kubectl -n "$1" get secret "$2" >/dev/null 2>&1; }
 
 # Namespaces normally come from Argo CD; create them if this runs first
-for ns in ecommerce-app ecommerce-data observability logging; do
+for ns in ecommerce-app ecommerce-data observability logging ai-assistant; do 
   kubectl get namespace "$ns" >/dev/null 2>&1 || kubectl create namespace "$ns"
 done
 
