@@ -2,20 +2,20 @@
 variable "aws_region" {
   description = "AWS region to deploy into"
   type        = string
-  default     = "us-west-1"
+  default     = "eu-north-1"
 }
 
 variable "cluster_name" {
   description = "Name of the EKS cluster; also used as a prefix for related resources"
   type        = string
-  default     = "smartcloud-eks"
+  default     = "pod4cloud-eks"
 }
 
 # ---- Networking ----
 variable "vpc_name" {
   description = "Name tag of the VPC"
   type        = string
-  default     = "smartcloud-vpc"
+  default     = "pod4cloud-vpc"
 }
 
 variable "vpc_cidr" {
@@ -66,22 +66,25 @@ variable "cluster_endpoint_public_access_cidrs" {
 }
 
 variable "cluster_admin_arns" {
-  description = "Extra IAM users/roles that get cluster-admin. The identity that runs terraform apply (the GitHub OIDC role) is admin automatically, so do NOT list it here."
+  description = "Additional IAM roles or users granted EKS cluster administrator access"
   type        = list(string)
-  default     = ["arn:aws:iam::563921150649:role/cluster_admin"]
+  default = [
+    "arn:aws:iam::563921150649:role/aws-reserved/sso.amazonaws.com/AWSReservedSSO_AdministratorAccess_eea611704906a7b5",
+    "arn:aws:iam::563921150649:role/cluster_admin"
+  ]
 }
 
 # ---- Worker nodes ----
 variable "node_instance_types" {
   description = "EC2 instance types for the managed node group"
   type        = list(string)
-  default     = ["t2.medium"]
+  default     = ["t3.medium"]
 }
 
 variable "node_capacity_type" {
   description = "ON_DEMAND or SPOT"
   type        = string
-  default     = "SPOT"
+  default     = "ON_DEMAND"
 }
 
 variable "node_disk_size" {
@@ -111,7 +114,7 @@ variable "node_max_size" {
 variable "key_pair_name" {
   description = "Name of the EC2 key pair (private key is written to <name>.pem)"
   type        = string
-  default     = "smartcloud-eks-key"
+  default     = "pod4cloud-eks-key"
 }
 
 # ---- Helm chart versions ----
@@ -161,14 +164,14 @@ variable "letsencrypt_server" {
 variable "letsencrypt_email" {
   description = "Optional contact email for the Let's Encrypt account"
   type        = string
-  default     = "chukwunonsosmartagbawo@gmail.com"
+  default     = "podproject4@gmail.com"
 }
 
 # ---- Argo CD ----
 variable "argocd_hostname" {
   description = "Public hostname for the Argo CD UI (must match manifests/argocd-ingress.yaml)"
   type        = string
-  default     = "argocd.digitalwitch.online"
+  default     = "argocd.emperioautos.online"
 }
 
 # ---- EFS ----
@@ -182,7 +185,7 @@ variable "efs_transition_to_ia" {
 variable "kubeconfig_bucket" {
   description = "S3 bucket where the admin kubeconfig is uploaded"
   type        = string
-  default     = "terrformstate-060647991200"
+  default     = "final-project-26-bucket"
 }
 
 variable "kubeconfig_s3_key" {
