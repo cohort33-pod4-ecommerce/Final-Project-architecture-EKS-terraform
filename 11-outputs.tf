@@ -47,11 +47,6 @@ output "argocd_admin_username" {
   value = "admin"
 }
 
-output "argocd_initial_admin_password" {
-  value     = data.kubernetes_secret_v1.argocd_initial_admin.data["password"]
-  sensitive = true
-}
-
 # ---- EFS ----
 output "efs_file_system_id" {
   value = aws_efs_file_system.efs.id
