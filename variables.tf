@@ -68,9 +68,9 @@ variable "cluster_endpoint_public_access_cidrs" {
 variable "cluster_admin_arns" {
   description = "Additional IAM roles or users granted EKS cluster administrator access"
   type        = list(string)
-
   default = [
-    "arn:aws:iam::563921150649:role/aws-reserved/sso.amazonaws.com/AWSReservedSSO_AdministratorAccess_eea611704906a7b5"
+    "arn:aws:iam::563921150649:role/aws-reserved/sso.amazonaws.com/AWSReservedSSO_AdministratorAccess_eea611704906a7b5",
+    "arn:aws:iam::563921150649:role/cluster_admin"
   ]
 }
 
