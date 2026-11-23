@@ -4,6 +4,13 @@ name: terraform deployment
 on:
   push:
     branches: [main]
+  # Manual destroy: Actions > terraform deployment > Run workflow > type DESTROY
+  workflow_dispatch:
+    inputs:
+      confirm_destroy:
+        description: "Type DESTROY to tear everything down"
+        required: true
+        default: ""
 
 permissions:
   id-token: write
@@ -26,6 +33,7 @@ jobs:
   # ---------------------------------------------------------------------------
   init:
     name: terraform init & validate
+    if: github.event_name == 'push'
     runs-on: ubuntu-latest
 
     steps:
@@ -226,29 +234,48 @@ jobs:
             --from-literal=LLM_API_KEY="${{ secrets.LLM_API_KEY }}" \
             --dry-run=client -o yaml | kubectl apply -f -
   # ---------------------------------------------------------------------------
-  # DESTROY — commented out on purpose. To tear everything down, an admin
-  # uncomments this job, pushes, then runs the workflow manually with
-  # "destroy" ticked (Actions → terraform deployment → Run workflow).
-  # plan-apply and test are skipped on that run. Comment it out again afterwards.
+  # DESTROY: manual only. Removes the apps and their EBS disks first, so
+  # nothing is left behind, then runs terraform destroy.
+  # Kept outside the destroy: S3 state bucket, ECR images, Route 53 zone
+  # (bootstrap/), IAM roles for GitHub Actions, GitHub secrets.
   # ---------------------------------------------------------------------------
-#  destroy:
-#    name: terraform destroy
-#    runs-on: ubuntu-latest
-#    steps:
-#      - uses: actions/checkout@v7
+  destroy:
+    name: terraform destroy
+    if: github.event_name == 'workflow_dispatch' && inputs.confirm_destroy == 'DESTROY'
+    runs-on: ubuntu-latest
+    env:
+      TF_VAR_argocd_repo_token: ${{ secrets.ARGOCD_REPO_TOKEN }}
 
-#      - uses: hashicorp/setup-terraform@v4
-#        with:
-#          terraform_version: ${{ env.TF_VERSION }}
-#          terraform_wrapper: false
+    steps:
+      - uses: actions/checkout@v7
 
-#      - uses: aws-actions/configure-aws-credentials@v6
-#        with:
-#          role-to-assume: ${{ secrets.AWS_OIDC_ARN }}
-#          aws-region: ${{ env.AWS_REGION }}
+      - uses: hashicorp/setup-terraform@v4
+        with:
+          terraform_version: ${{ env.TF_VERSION }}
+          terraform_wrapper: false
 
-#      - name: terraform init
-#        run: terraform init
+      - uses: aws-actions/configure-aws-credentials@v6
+        with:
+          role-to-assume: ${{ secrets.AWS_OIDC_ARN }}
+          aws-region: ${{ env.AWS_REGION }}
 
-#      - name: terraform destroy
-#       run: terraform destroy -auto-approve
+      - name: Install kubectl
+        uses: azure/setup-kubectl@v4
+        with:
+          version: latest
+
+      - name: terraform init
+        run: terraform init
+
+      # Delete the Argo CD apps first (so nothing is recreated), then the app
+      # namespaces: their volume claims go, and Kubernetes deletes the EBS disks.
+      - name: Remove the apps and their disks
+        continue-on-error: true
+        run: |
+          aws eks update-kubeconfig --region "$AWS_REGION" --name "$(terraform output -raw eks_cluster_name)"
+          kubectl -n argocd delete applications --all --wait=false
+          kubectl delete namespace ecommerce-app ecommerce-data observability logging ai-assistant \
+            --ignore-not-found --wait --timeout=15m
+
+      - name: terraform destroy
+        run: terraform destroy -auto-approve
