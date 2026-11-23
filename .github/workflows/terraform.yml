@@ -99,6 +99,9 @@ jobs:
     name: terraform plan and apply
     needs: [sonar-scan]
     runs-on: ubuntu-latest
+    env:
+      # Read-only token for Argo CD to read the private k8s-file repo
+      TF_VAR_argocd_repo_token: ${{ secrets.ARGOCD_REPO_TOKEN }}
 
     steps:
       - uses: actions/checkout@v7
