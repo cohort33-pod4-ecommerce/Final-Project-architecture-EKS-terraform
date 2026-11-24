@@ -14,6 +14,11 @@ resource "helm_release" "argocd" {
     }
 
     configs = {
+      # Fixed admin password from a bcrypt hash (empty = Argo CD's own initial password)
+      secret = var.argocd_admin_password_hash == "" ? tomap({}) : tomap({
+        argocdServerAdminPassword = var.argocd_admin_password_hash
+      })
+
       params = {
         # NGINX terminates TLS, so argocd-server serves plain HTTP inside the cluster
         "server.insecure" = true
@@ -53,4 +58,9 @@ resource "helm_release" "argocd" {
   ]
 }
 
-
+variable "argocd_admin_password_hash" {
+  description = "bcrypt hash of the Argo CD admin password (GitHub secret ARGOCD_ADMIN_PASSWORD_HASH)"
+  type        = string
+  default     = ""
+  sensitive   = true
+}

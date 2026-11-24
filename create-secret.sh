@@ -59,14 +59,14 @@ if exists observability grafana-admin; then
 else
   kubectl -n observability create secret generic grafana-admin \
     --from-literal=admin-user="$GRAFANA_ADMIN_USER" \
-    --from-literal=admin-password="$(rand)"
+    --from-literal=admin-password="${GRAFANA_ADMIN_PASSWORD:-$(rand)}"
 fi
 
 # ---- basic auth for jaeger., prometheus. (observability) and logs. (logging) ----
 if exists observability basic-auth && exists logging basic-auth; then
   echo "basic-auth exists - skipping"
 else
-  BASIC_AUTH_PASSWORD=$(rand)
+  BASIC_AUTH_PASSWORD="${BASIC_AUTH_PASSWORD:-$(rand)}"
   HTPASSWD="${BASIC_AUTH_USER}:$(openssl passwd -apr1 "$BASIC_AUTH_PASSWORD")"
   for ns in observability logging; do
     kubectl -n "$ns" delete secret basic-auth --ignore-not-found

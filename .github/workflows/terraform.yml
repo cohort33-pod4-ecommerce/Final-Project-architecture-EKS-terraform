@@ -19,6 +19,8 @@ env:
   TF_VERSION: 1.16.5
   TF_IN_AUTOMATION: "true"
   TF_INPUT: "false"
+  # bcrypt hash of the Argo CD admin password (empty = keep Argo CD's default)
+  TF_VAR_argocd_admin_password_hash: ${{ secrets.ARGOCD_ADMIN_PASSWORD_HASH }}
 
 jobs:
   # ---------------------------------------------------------------------------
@@ -223,6 +225,10 @@ jobs:
 
       # Create application secrets using GitHub Actions secrets.
       - name: Create AI secrets
+        env:
+          # Fixed logins, so they stay the same after a rebuild
+          GRAFANA_ADMIN_PASSWORD: ${{ secrets.GRAFANA_ADMIN_PASSWORD }}
+          BASIC_AUTH_PASSWORD: ${{ secrets.BASIC_AUTH_PASSWORD }}
         run: |
           bash create-secret.sh
           kubectl -n ai-assistant create secret generic ai-secrets \
