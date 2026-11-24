@@ -286,5 +286,29 @@ jobs:
           kubectl delete namespace ecommerce-app ecommerce-data observability logging ai-assistant \
             --ignore-not-found --wait --timeout=15m
 
+      # The NGINX load balancer is created by Kubernetes, not Terraform. Delete
+      # it first and wait until AWS has removed it, so terraform destroy does not
+      # fail with DependencyViolation on the subnets and VPC.
+      - name: Remove the NGINX load balancer and wait for AWS to delete it
+        continue-on-error: true
+        run: |
+          LB=$(kubectl -n nginx-ingress get svc nginx-ingress-controller \
+            -o jsonpath='{.status.loadBalancer.ingress[0].hostname}' 2>/dev/null || true)
+          echo "Load balancer: ${LB:-none}"
+          kubectl -n nginx-ingress delete svc nginx-ingress-controller \
+            --ignore-not-found --wait=true --timeout=5m
+          if [ -n "$LB" ]; then
+            for i in $(seq 1 40); do
+              left=$(aws elbv2 describe-load-balancers \
+                --query "length(LoadBalancers[?DNSName=='$LB'])" --output text)
+              if [ "$left" = "0" ]; then
+                echo "Load balancer deleted"
+                break
+              fi
+              echo "Waiting for the load balancer to be deleted ($i/40)"
+              sleep 15
+            done
+          fi
+
       - name: terraform destroy
         run: terraform destroy -auto-approve
